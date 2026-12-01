@@ -9,6 +9,40 @@ class HubTab {
   HubTab({required this.title, required this.icon, required this.view});
 }
 
+class GenButton extends StatelessWidget {
+  final Color defColor; 
+  final Color hoverColor;
+  final IconData icon;
+  final double? size;
+  final VoidCallback? onClick;
+
+  const GenButton({
+    super.key,
+    this.defColor = Colors.white54,
+    this.hoverColor = Colors.purpleAccent,
+    this.icon = Icons.circle,
+    this.size,
+    this.onClick,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      style: ButtonStyle(
+        overlayColor: WidgetStateProperty.all(Colors.transparent),
+        iconColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return Colors.white24; 
+          }
+          return states.contains(WidgetState.hovered) ? hoverColor : defColor; 
+        }),
+      ),
+      icon: Icon(icon), 
+      onPressed: onClick,
+    );
+  }
+}
+
 class GenCard extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -221,7 +255,7 @@ class _MusicPlayerState extends State<MusicPlayer> {
                     children: [
                       _buildSeekBar(audio),
                       Container(
-                        height: 48,
+                        height: 55,
                         padding: const EdgeInsets.fromLTRB(12, 0, 12, 7),
                         child: Row(
                           children: [
@@ -277,8 +311,8 @@ class _MusicPlayerState extends State<MusicPlayer> {
                                     final isPlaying =
                                         playingSnapshot.data ?? false;
                                     return IconButton(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 6),
+                                      style: IconButton.styleFrom(shape: const CircleBorder()),
+                                      padding: const EdgeInsets.all(5),
                                       constraints: const BoxConstraints(),
                                       icon: Icon(
                                         isPlaying

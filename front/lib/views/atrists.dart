@@ -163,7 +163,7 @@ class _AlbumViewState extends State<AlbumView> {
     List data = await get<ApiManager>().getAlbum(widget.album["id"]);
     if (!mounted) return;
     setState(() {
-      _songs = data.map((s) => Song.fromMap(s, defaultArtist: widget.album['artist'] ?? 'Artista')).toList();
+      _songs = data.map((s) => Song.fromMap(s, defaultArtist: widget.album['artist'] ?? 'Artist')).toList();
       _isLoading = false;
     });
   }
@@ -190,10 +190,10 @@ class _AlbumViewState extends State<AlbumView> {
                     return GenCard(
                       title: song.title, 
                       subtitle: "ID ${song.id}",
-                      icon: Icons.album, 
+                      icon: Icons.music_note, 
                       onClick: () {
                         print("Seleccionaste la cancion: ${song.title} con id ${song.id}");
-                        get<AudioManager>().albumPlay(_songs, index);
+                        get<AudioManager>().groupPlay(_songs, index);
                       },
                     );
                   },

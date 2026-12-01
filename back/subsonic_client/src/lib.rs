@@ -140,6 +140,34 @@ impl SubsonicClient {
         Ok(())
     }
 
+    pub async fn update_playlist(
+        &self, playlist_id: &str, name: Option<&str>, comment: Option<&str>,
+        song_ids_to_add: Option<&[String]>, song_indices_to_remove: Option<&[usize]>,
+    ) -> Result<(), SubsonicError> {
+        let mut params = vec![("playlistId", playlist_id.to_string())];
+
+        if let Some(n) = name {
+            params.push(("name", n.to_string()));
+        }
+        if let Some(c) = comment {
+            params.push(("comment", c.to_string()));
+        }
+        if let Some(ids) = song_ids_to_add {
+            for id in ids {
+                params.push(("songIdToAdd", id.clone()));
+            }
+        }
+        if let Some(indices) = song_indices_to_remove {
+            for idx in indices {
+                params.push(("songIndexToRemove", idx.to_string()));
+            }
+        }
+
+        let query_refs: Vec<(&str, &str)> = params.iter().map(|(k, v)| (*k, v.as_str())).collect();
+        let _: Empty = self.get_json("updatePlaylist", &query_refs).await?;
+        Ok(())
+    }
+
     pub async fn start_scan(&self) -> Result<(), SubsonicError> {
         let _: Empty = self.get_json("startScan", &[]).await?;
         Ok(())

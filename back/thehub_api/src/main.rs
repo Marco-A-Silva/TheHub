@@ -87,11 +87,24 @@ async fn delete_playlist(State(s): State<AppState>, Path(id): Path<String>) -> R
 
 async fn create_playlist(State(s): State<AppState>, Json(payload): Json<PlaylistPayload>) 
 -> Result<(StatusCode, Json<PlaylistDTO>), StatusCode> {
-    let body = s.subsonic.create_playlist(&payload.name, payload.song_ids.as_deref()).await.map_err(|_| StatusCode::BAD_GATEWAY)?;
+    let body = s.subsonic.create_playlist(
+        payload.name.as_deref().unwrap_or("New Playlist"), 
+        payload.song_ids_to_add.as_deref()).await.map_err(|_| StatusCode::BAD_GATEWAY)?;
 
     Ok((StatusCode::CREATED, Json(PlaylistDTO::from(body.playlist))))
 }
 
+// main.rs
+async fn update_playlist(
+    State(s): State<AppState>,Path(id): Path<String>, Json(payload): Json<PlaylistPayload>
+) -> Result<StatusCode, StatusCode> {
+    s.subsonic.update_playlist(
+        &id, payload.name.as_deref(), payload.comment.as_deref(),
+        payload.song_ids_to_add.as_deref(), payload.song_indices_to_remove.as_deref(),
+    ).await.map_err(|_| StatusCode::BAD_GATEWAY)?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
 
 /*--------------------------------------------------------------------------------------------------------------------------*/
 //Songs
@@ -216,12 +229,12 @@ async fn main() -> Result<()> {
         .route("/api/songs/{id}/stream", get(stream))
 
         .route("/api/playlists", get(get_all_playlists).post(create_playlist))
-        .route("/api/playlists/{id}", get(get_playlist).delete(delete_playlist))
+        .route("/api/playlists/{id}", get(get_playlist).patch(update_playlist).delete(delete_playlist))
 
         .route("/api/external", get(ex_search).post(ex_download))
         .with_state(state);
 
-    let listener = tokio::net::TcpListener::bind("100.121.136.54:3000").await?;
+    let listener = tokio::net::TcpListener::bind("homeSv:3000").await?;
     axum::serve(listener, app).await?;
     Ok(())
 }

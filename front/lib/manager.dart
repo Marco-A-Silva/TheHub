@@ -57,8 +57,8 @@ class ExtSong {
 final get = GetIt.instance;
 
 void configureDependencies() {
-  get.registerSingleton<ApiManager>(ApiManager("100.121.136.54:3000"));
-  get.registerLazySingleton<AudioManager>(() => AudioManager("100.121.136.54:3000"));
+  get.registerSingleton<ApiManager>(ApiManager("homeSv:3000"));
+  get.registerLazySingleton<AudioManager>(() => AudioManager("homeSv:3000"));
 }
 /*--------------------------------------------------------------------------------*/
 //ApiManager
@@ -240,7 +240,7 @@ class ApiManager {
     }
   }
 
-  Future createPlaylist(String name, {List<String>? songIds}) async {
+  Future createPlaylist(String name) async {
     try {
       var url = Uri.http(baseUrl, "/api/playlists");
       var response = await client.post(
@@ -248,7 +248,6 @@ class ApiManager {
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "name": name,
-          "song_ids": ?songIds,
         }),
       );
 
@@ -270,6 +269,28 @@ class ApiManager {
       return response.statusCode == 204 || response.statusCode == 200;
     } catch (e) {
       print("Error deleting playlist: $e");
+      return false;
+    }
+  }
+
+  Future<bool> updatePlaylist(
+    String id, {String? name,String? comment,List<String>? songIdsToAdd,List<int>? songIndicesToRemove}
+  ) async {
+    try {
+      var url = Uri.http(baseUrl, "/api/playlists/$id");
+      var response = await client.patch(
+        url,
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "name": ?name,
+          "comment": ?comment,
+          "song_ids_to_add": ?songIdsToAdd,
+          "song_indices_to_remove": ?songIndicesToRemove,
+        }),
+      );
+      return response.statusCode == 204 || response.statusCode == 200;
+    } catch (e) {
+      print("Error updating playlist: $e");
       return false;
     }
   }
@@ -322,7 +343,7 @@ class AudioManager extends ChangeNotifier{
     }
   }
 
-  Future<void> albumPlay(List<Song> songs, int ind) async {
+  Future<void> groupPlay(List<Song> songs, int ind) async {
     try {
       final clicked = songs[ind];
       final posEnCola = queue.indexWhere((s) => s.id == clicked.id);

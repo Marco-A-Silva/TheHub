@@ -177,7 +177,7 @@ class _SearchViewState extends State<SearchView> {
           icon: Icons.music_note,
           onClick: () {
             List<Song> songList = songs.map((map) => Song.fromMap(map)).toList();
-            get<AudioManager>().albumPlay(songList, idx);
+            get<AudioManager>().groupPlay(songList, idx);
           },
         );
       }));

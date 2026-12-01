@@ -26,6 +26,7 @@ class TheHub extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'The Hub',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.purpleAccent, brightness: Brightness.dark),
         appBarTheme: const AppBarTheme(backgroundColor: Colors.black12, scrolledUnderElevation: 0, elevation: 0),

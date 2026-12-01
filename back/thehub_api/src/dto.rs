@@ -17,8 +17,10 @@ struct SearchQuery {
 #[derive(Deserialize)]
 #[dto]
 struct PlaylistPayload {
-    name: String,
-    song_ids: Option<Vec<String>>,
+    name: Option<String>,
+    comment: Option<String>,
+    song_ids_to_add: Option<Vec<String>>,
+    song_indices_to_remove: Option<Vec<usize>>,
 }
 
 #[dto]
